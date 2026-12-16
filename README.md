@@ -117,7 +117,7 @@ docs/wiki/
 
 ### The Query-First Rule & Concrete Examples
 
-Loading 50 architecture files into an AI prompt wastes context tokens and degrades accuracy. The **Query-First Rule** forces AI agents to:
+Loading dozens of architecture files into an AI prompt wastes context tokens and degrades accuracy. The **Query-First Rule** forces AI agents to:
 1. Read `docs/wiki/index.md` **first**.
 2. Follow `[[wikilinks]]` selectively to open only the 1–2 relevant specs.
 3. Cite exact file sources when proposing changes.
@@ -157,7 +157,7 @@ Meanwhile, humans open `docs/` as an **Obsidian Vault** and get an interactive G
 2. **Post-Change PR/MR Sync**
    Updating affected docs is part of finishing every feature or fix—committed in the same branch before the PR/MR merges.
 3. **Staged Code-to-Docs Audit (`/wiki-lint`)**
-   Dumping an entire codebase and 50 docs into one prompt overflows context and misses drift. Instead, `/wiki-lint` runs in **3 focused stages**:
+   Dumping an entire codebase and dozens of docs into one prompt overflows context and misses drift. Instead, `/wiki-lint` runs in **3 focused stages**:
    - **Stage 1 (Structure, Links & Archives):** Detects orphan pages (including vetted `egm/designs/` and `plans/`), broken relative links/`[[wikilinks]]`, stale metadata, and missing `log.md` entries.
    - **Stage 2 (Versions & Infra Configs):** Compares dependency files (`package.json`, `pom.xml`, `pyproject.toml`) and `docker-compose.yml` ports/networks against documented specs.
    - **Stage 3 (Scoped Code Parity):** Audits **one service or domain at a time**, verifying active REST/gRPC endpoints, DB migrations/tables, and UI routes against docs.
@@ -205,8 +205,8 @@ We connect the plugin to the Part 1 wiki using a lightweight glue rule (`rules/e
 ```text
 .
 ├── assets/
-│   ├── part1-wiki-sync-flow.jpg   # Dark-mode architecture diagram for Part 1
-│   └── part2-egm-vs-plan.jpg      # Dark-mode architecture diagram for Part 2
+│   ├── part1-wiki-sync-flow.jpeg  # Architecture diagram for Part 1
+│   └── part2-egm-vs-plan.jpeg     # Architecture diagram for Part 2
 ├── rules/
 │   ├── llm-wiki.md                # Always-on rule: folder conventions, Query-First, plan archiving & PR sync
 │   ├── egm-to-wiki.md             # Always-on rule connecting official EGM plugin & /plan outputs to wiki/index.md
