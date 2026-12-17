@@ -63,7 +63,8 @@ Nothing disappears when a chat session closes. Every phase feeds into the next:
                                   ▼
                      3. Code & PR/MR Sync
                         Update affected wiki/ pages before merge
-                        Archive summary to: docs/plans/YYYY-MM-DD-<slug>.md
+                        Archive summary to: docs/plans/YYYYMMDD_HHmmss_<slug>.md
+                        Link all 4 phases via Project Traceability table
                                   │
                                   ▼
                      4. Index & Compound Knowledge
@@ -92,7 +93,7 @@ docs/
 ├── wiki/             # Synthesized, cross-linked Markdown ([[wikilinks]]), index.md & append-only log.md
 │   ├── index.md      # Master Query-First map of the entire wiki
 │   └── log.md        # Append-only chronological audit trail (ingest, plan, lint, design)
-└── plans/            # Short summaries of executed work (YYYY-MM-DD-<slug>.md)
+└── plans/            # Short summaries of executed work (YYYYMMDD_HHmmss_<slug>.md)
 ```
 
 ### Scaling to Multi-Product Workspaces
@@ -136,8 +137,8 @@ Meanwhile, humans open `docs/` as an **Obsidian Vault** and get an interactive G
 - [[domains/billing/invoice-pipeline]] — Async priority queue, retry policy & idempotency keys.
 
 ## Upstream Designs (EGM) & Executed Plans
-- [[egm/designs/2026-12-10-multi-tenant-rbac]] — Vetted RBAC boundary design.
-- [[../plans/2026-12-12-rbac-middleware-rollout]] — Summary of executed RBAC rollout.
+- [[egm/designs/20261210_140000_multi-tenant-rbac-design]] — Vetted RBAC boundary design.
+- [[../plans/20261212_093000_rbac-middleware-rollout]] — Summary of executed RBAC rollout.
 ```
 
 **Example `docs/wiki/log.md`:**
@@ -145,7 +146,7 @@ Meanwhile, humans open `docs/` as an **Obsidian Vault** and get an interactive G
 # Wiki Change Log
 
 ## [2026-12-10] design | Multi-tenant RBAC vetted via EGM -> egm/designs/
-## [2026-12-12] plan   | Executed RBAC middleware rollout -> plans/2026-12-12-rbac-middleware-rollout.md
+## [2026-12-12] plan   | Executed RBAC middleware rollout -> plans/20261212_093000_rbac-middleware-rollout.md
 ## [2026-12-16] ingest | Auth Token Rotation RFC -> raw/ingested/
 ## [2026-12-16] lint   | Stage 1-3 sync: updated Docker ports & fixed 2 broken links
 ```
@@ -156,11 +157,11 @@ Meanwhile, humans open `docs/` as an **Obsidian Vault** and get an interactive G
    Drop rough meeting notes or RFCs into `docs/raw/`. Run the custom `/wiki-ingest` workflow: the AI agent synthesizes structured `docs/wiki/` pages with `[[wikilinks]]`, updates `index.md` and `log.md`, and moves the original raw file untouched via `git mv` into `docs/raw/ingested/`.
 2. **Post-Change PR/MR Sync**
    Updating affected docs is part of finishing every feature or fix—committed in the same branch before the PR/MR merges.
-3. **Staged Code-to-Docs Audit (`/wiki-lint`)**
-   Dumping an entire codebase and dozens of docs into one prompt overflows context and misses drift. Instead, `/wiki-lint` runs in **3 focused stages**:
-   - **Stage 1 (Structure, Links & Archives):** Detects orphan pages (including vetted `egm/designs/` and `plans/`), broken relative links/`[[wikilinks]]`, stale metadata, and missing `log.md` entries.
-   - **Stage 2 (Versions & Infra Configs):** Compares dependency files (`package.json`, `pom.xml`, `pyproject.toml`) and `docker-compose.yml` ports/networks against documented specs.
-   - **Stage 3 (Scoped Code Parity):** Audits **one service or domain at a time**, verifying active REST/gRPC endpoints, DB migrations/tables, and UI routes against docs.
+3. **Staged Code-to-Docs Audit (`/wiki-lint` + Deterministic Pre-Scanner)**
+   Dumping an entire codebase and dozens of docs into one prompt overflows context and misses drift. Instead, `/wiki-lint` runs a deterministic Python pre-scanner (`scripts/wiki-lint-audit.py`) first, then scoped LLM parity in **3 stages**:
+   - **Stage 1 (Deterministic Structure, Links & Traceability):** `scripts/wiki-lint-audit.py --stage 1` detects orphan pages, broken links/`[[wikilinks]]`, missing `YYYYMMDD_HHmmss_` prefixes, and missing `Project Traceability` headers.
+   - **Stage 2 (Deterministic Versions & Infra Configs):** `scripts/wiki-lint-audit.py --stage 2` auto-scans subdirectories (or custom paths in an optional `.wiki-lint.json`) to compare dependency files (`package.json`, `pom.xml`, `pyproject.toml`) and `docker-compose*.yml` ports/networks against documented specs.
+   - **Stage 3 (Scoped LLM Code Parity):** Audits **one service or domain at a time**, verifying active REST/gRPC endpoints, DB migrations/tables, and UI routes against docs.
 
 ---
 
@@ -188,7 +189,7 @@ Tactical execution modes (like `/plan`) excel once the architecture is clear, bu
 | **Core Question** | *What* should we build & *why*? | *Which* files, diffs & tests to run? |
 | **Context** | Elephant (full context) + stateless Goldfish critics | Current implementation workspace |
 | **Best Used For** | Ambiguous scope, new services, **cross-service** contracts, **hard-to-reverse** auth/schema changes | Clear specs, single-service edits, bounded bug fixes, post-EGM execution |
-| **Archive & Index** | `docs/wiki/egm/{brainstorms,designs,reviews}/` → `wiki/index.md` | `docs/plans/YYYY-MM-DD-<slug>.md` → `wiki/index.md` & `log.md` |
+| **Archive & Index** | `docs/wiki/egm/{brainstorms,designs,reviews}/YYYYMMDD_HHmmss_<slug>.md` → `wiki/index.md` | `docs/plans/YYYYMMDD_HHmmss_<slug>.md` → `wiki/index.md` & `log.md` |
 
 ### Official Antigravity Plugin Integration
 
@@ -211,9 +212,11 @@ We connect the plugin to the Part 1 wiki using a lightweight glue rule (`rules/e
 │   ├── llm-wiki.md                # Always-on rule: folder conventions, Query-First, plan archiving & PR sync
 │   ├── egm-to-wiki.md             # Always-on rule connecting official EGM plugin & /plan outputs to wiki/index.md
 │   └── multi-repo-sync.md         # Optional always-on rule for multi-repo workspaces (remove if using a monorepo)
+├── scripts/
+│   └── wiki-lint-audit.py         # Zero-dependency Stage 1 & 2 deterministic pre-scanner
 ├── workflows/
 │   ├── wiki-ingest.md             # /wiki-ingest: synthesize docs/raw/ into docs/wiki/ + git mv to raw/ingested/
-│   └── wiki-lint.md               # /wiki-lint: 3-stage audit (structure/links, versions/configs, scoped code parity)
+│   └── wiki-lint.md               # /wiki-lint: 3-stage audit (deterministic pre-scanner + scoped code parity)
 ├── LICENSE
 └── README.md
 ```
@@ -224,8 +227,8 @@ We connect the plugin to the Part 1 wiki using a lightweight glue rule (`rules/e
 
 > **Prerequisite:** Make sure your workspace (or `docs/` directory) is inside an initialized Git repository (`git init`) so `/wiki-ingest` can move processed raw files cleanly using `git mv`.
 
-### 1. Copy Rules & Workflows into Your Workspace
-Copy `rules/` and `workflows/` into your AI coding environment's configuration directory (see the [IDE & AI Agent Compatibility](#ide--ai-agent-compatibility) table below). If your project is a **single monorepo**, delete `rules/multi-repo-sync.md`.
+### 1. Copy Rules, Scripts & Workflows into Your Workspace
+Copy `rules/`, `scripts/wiki-lint-audit.py`, and `workflows/` into your AI coding environment's configuration directory (see the [IDE & AI Agent Compatibility](#ide--ai-agent-compatibility) table below). If your project is a **single monorepo**, delete `rules/multi-repo-sync.md`.
 
 ### 2. Initialize Your `docs/` Directory
 Create the starter folders and seed `index.md` and `log.md`:

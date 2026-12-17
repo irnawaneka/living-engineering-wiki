@@ -13,4 +13,9 @@ Pair Google's official Elephant–Goldfish Model plugin (`antigravity-plugins-of
 ## Integration Rules
 1. **Elephant Context (Query First):** Before brainstorming or drafting in `egm`, read `docs/wiki/index.md` and load only relevant `platform/` or `domains/` pages so the design reflects live architecture.
 2. **Goldfish Isolation:** Keep Goldfish critique stateless—evaluate only the standalone draft document across *Architecture & Scalability*, *YAGNI & Simplicity*, *Clarity & Comprehension*, and *Implementation Readiness*.
-3. **Archive & Index:** Store or archive EGM outputs under `docs/wiki/egm/{brainstorms,designs,reviews}/YYYY-MM-DD-<slug>.md`, link vetted designs in `docs/wiki/index.md`, and append a `design` entry (`## [YYYY-MM-DD] design | <title>`) to `docs/wiki/log.md`.
+3. **Archive, Timestamp Naming & Bidirectional Traceability:** Store EGM outputs and resulting `/plan` archives using the chronological prefix `YYYYMMDD_HHmmss_` (matching local time, safe across all OSes/URLs):
+   - `docs/wiki/egm/brainstorms/YYYYMMDD_HHmmss_<slug>.md`
+   - `docs/wiki/egm/designs/YYYYMMDD_HHmmss_<slug>-design.md`
+   - `docs/wiki/egm/reviews/YYYYMMDD_HHmmss_<slug>-review.md`
+   - `docs/plans/YYYYMMDD_HHmmss_<slug>.md`
+   Every file above MUST include a top **Project Traceability** table linking all 4 sibling phases (`Brainstorm`, `Formal Design`, `Review & Critique`, `Implementation Plan` — or `N/A` if skipped). Update the 4-column Traceability Matrix in `docs/wiki/egm/README.md`, link in `docs/wiki/index.md`, and append to `docs/wiki/log.md`.

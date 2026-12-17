@@ -5,19 +5,19 @@ description: 3-stage audit of docs/wiki/ and docs/plans/ against live code, vers
 
 # Workflow: wiki-lint
 
-Perform a staged health check across `docs/wiki/` and `docs/plans/` against live code (`services/`, `apps/`, `deploy/`, `infrastructure/`) without overflowing context in a single pass.
+Perform a staged health check across `docs/wiki/` and `docs/plans/` against live code (auto-discovered across repository subdirectories, or scoped via optional `.wiki-lint.json`) without overflowing context in a single pass.
 
 ## Stages (Run Sequentially or Scoped by Argument)
 
-### Stage 1: Structural, Link & Archive Integrity
-1. Read `docs/wiki/index.md`, `docs/wiki/log.md`, and scan `docs/wiki/{platform,domains,egm,guidelines}/` plus `docs/plans/`.
-2. Check for:
-   - **Orphan pages:** Pages in `docs/wiki/` (including vetted `egm/designs/`) or `docs/plans/` not linked from `docs/wiki/index.md` or their domain `README.md`.
-   - **Broken relative links & wikilinks:** Any `[...](...)` or `[[...]]` pointing to missing `.md` files.
-   - **Stale metadata & missing log entries:** Outdated status tags/owners, or executed `plans/` / `egm/designs/` missing entries in `docs/wiki/log.md`.
+### Stage 1: Deterministic Structure, Links & Traceability (`scripts/wiki-lint-audit.py`)
+1. Run `python3 scripts/wiki-lint-audit.py --stage 1` first so structural checks are deterministic and fast:
+   - **Orphan pages:** Pages in `docs/wiki/` (including vetted `egm/designs/`) or `docs/plans/` not linked from `docs/wiki/index.md`.
+   - **Broken links & wikilinks:** Any `[...](...)` or `[[...]]` pointing to missing `.md` files.
+   - **Chronological naming & traceability:** Files in `docs/wiki/egm/{brainstorms,designs,reviews}/` and `docs/plans/` missing the `YYYYMMDD_HHmmss_` prefix or a `Project Traceability` section.
+2. Fix any reported Stage 1 issues and ensure executed `plans/` / `egm/designs/` have matching entries in `docs/wiki/log.md`.
 
 ### Stage 2: Version & Infrastructure Config Sync
-1. Compare dependency/package versions (`package.json`, `pom.xml`, `pyproject.toml`, etc.) against documented versions in `docs/wiki/domains/` and service `README.md` files.
+1. Run `python3 scripts/wiki-lint-audit.py --stage 2` to compare live dependency/package versions (`package.json`, `pom.xml`, `pyproject.toml`) against `docs/wiki/` pages.
 2. Compare container/deployment manifests (`docker-compose.yml`, ports, profiles, networks) against `docs/wiki/platform/`.
 
 ### Stage 3: Scoped Code-to-Docs Feature Parity (One Service/Domain at a Time)
